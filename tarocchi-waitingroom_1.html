@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Tarocchi Talks — The Waiting Room</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Tenor+Sans&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #141210;
+  --surface: #1E1A17;
+  --surface2: #2A2420;
+  --brand: #7B2D3E;
+  --gold: #C4975A;
+  --gold-dim: rgba(196,151,90,0.3);
+  --cream: #F0E2C8;
+  --cream-dim: rgba(240,226,200,0.5);
+  --text: #E8D8BE;
+  --muted: #8A7A68;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Tenor Sans', sans-serif;
+  overflow: hidden;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* SCREENS */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+  overflow-y: auto;
+}
+.screen.active { opacity: 1; pointer-events: all; }
+
+/* ORNAMENTS */
+.ornament {
+  font-size: 18px;
+  color: var(--gold);
+  letter-spacing: 0.3em;
+  margin-bottom: 1.5rem;
+  display: block;
+  text-align: center;
+}
+.rule {
+  width: 60px;
+  height: 1px;
+  background: var(--gold-dim);
+  margin: 1.25rem auto;
+}
+
+/* TYPOGRAPHY */
+h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(32px, 8vw, 48px);
+  font-weight: 300;
+  color: var(--cream);
+  text-align: center;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(24px, 6vw, 34px);
+  font-weight: 300;
+  color: var(--cream);
+  text-align: center;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+}
+h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(20px, 5vw, 26px);
+  font-weight: 400;
+  color: var(--gold);
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(15px, 4vw, 18px);
+  font-weight: 300;
+  color: var(--cream-dim);
+  text-align: center;
+  line-height: 1.8;
+  letter-spacing: 0.02em;
+}
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-align: center;
+  margin-bottom: 0.75rem;
+}
+
+/* BUTTONS */
+.btn-primary {
+  margin-top: 2rem;
+  padding: 14px 40px;
+  background: transparent;
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  color: var(--gold);
+  font-family: 'Tenor Sans', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s;
+  display: block;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+.btn-primary:hover, .btn-primary:active { background: var(--gold); color: var(--bg); }
+
+/* QUIZ */
+.quiz-wrap { width: 100%; max-width: 440px; }
+.quiz-q {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(20px, 5vw, 26px);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--cream);
+  text-align: center;
+  line-height: 1.4;
+  margin-bottom: 2rem;
+}
+.quiz-options { display: flex; flex-direction: column; gap: 10px; }
+.quiz-opt {
+  padding: 14px 20px;
+  background: var(--surface);
+  border: 1px solid rgba(196,151,90,0.15);
+  color: var(--text);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(15px, 3.5vw, 17px);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+  text-align: left;
+}
+.quiz-opt:hover, .quiz-opt:active {
+  border-color: var(--gold);
+  background: var(--surface2);
+  color: var(--cream);
+}
+.quiz-opt.selected {
+  border-color: var(--gold);
+  background: rgba(196,151,90,0.1);
+  color: var(--cream);
+}
+.progress-dots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+.dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--gold-dim);
+  transition: background 0.3s;
+}
+.dot.done { background: var(--gold); border-color: var(--gold); }
+.dot.active { background: var(--brand); border-color: var(--brand); }
+
+/* ARCHETYPE RESULT */
+.archetype-card {
+  width: 100%;
+  max-width: 360px;
+  border: 1px solid var(--gold-dim);
+  padding: 2.5rem 2rem;
+  position: relative;
+  text-align: center;
+  background: var(--surface);
+}
+.archetype-card::before, .archetype-card::after {
+  content: '✦';
+  position: absolute;
+  color: var(--gold);
+  font-size: 14px;
+}
+.archetype-card::before { top: 14px; left: 14px; }
+.archetype-card::after { bottom: 14px; right: 14px; }
+.archetype-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(26px, 7vw, 38px);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--cream);
+  line-height: 1.2;
+  margin: 0.5rem 0 1rem;
+}
+.archetype-desc {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(14px, 3.5vw, 16px);
+  font-weight: 300;
+  color: var(--cream-dim);
+  line-height: 1.85;
+  letter-spacing: 0.02em;
+}
+
+/* CARD PULL */
+.card-scene {
+  width: 200px;
+  height: 280px;
+  perspective: 900px;
+  cursor: pointer;
+  margin: 0 auto 2rem;
+}
+.card-inner {
+  width: 100%; height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.4,0,0.2,1);
+}
+.card-inner.flipped { transform: rotateY(180deg); }
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 1px solid var(--gold-dim);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.card-back {
+  background: var(--surface);
+}
+.card-back-pattern {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--gold-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+}
+.card-back-sym {
+  font-size: 32px;
+  color: var(--gold-dim);
+}
+.card-back-label {
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.card-front {
+  background: var(--surface2);
+  transform: rotateY(180deg);
+  text-align: center;
+}
+.card-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--gold);
+  letter-spacing: 0.06em;
+  margin-bottom: 1.25rem;
+}
+.card-message {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--cream-dim);
+  line-height: 1.8;
+  letter-spacing: 0.02em;
+}
+.card-num {
+  position: absolute;
+  bottom: 14px;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+.tap-hint {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+/* FOLLOW SCREEN */
+.handle {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(28px, 7vw, 42px);
+  font-weight: 300;
+  color: var(--cream);
+  letter-spacing: 0.04em;
+  text-align: center;
+  margin: 1rem 0;
+}
+.follow-note {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* FADE IN ANIMATION */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.screen.active > * { animation: fadeUp 0.6s ease forwards; }
+.screen.active > *:nth-child(2) { animation-delay: 0.1s; opacity: 0; }
+.screen.active > *:nth-child(3) { animation-delay: 0.2s; opacity: 0; }
+.screen.active > *:nth-child(4) { animation-delay: 0.3s; opacity: 0; }
+.screen.active > *:nth-child(5) { animation-delay: 0.4s; opacity: 0; }
+.screen.active > *:nth-child(6) { animation-delay: 0.5s; opacity: 0; }
+
+.divider-ornament {
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 0.5em;
+  text-align: center;
+  margin: 1.25rem 0;
+  opacity: 0.6;
+}
+</style>
+</head>
+<body>
+
+<!-- SCREEN 0: INTRO -->
+<div class="screen active" id="s0">
+  <div class="eyebrow">while you wait</div>
+  <h1>The Waiting<br/>Room</h1>
+  <div class="rule"></div>
+  <p>a small experience<br/>by Tarocchi Talks</p>
+  <div class="divider-ornament">✦ ✦ ✦</div>
+  <p style="font-size:13px; letter-spacing:0.08em;">discover your archetype<br/>pull your card for today</p>
+  <button class="btn-primary" onclick="go(1)">Begin</button>
+</div>
+
+<!-- SCREEN 1–4: QUIZ -->
+<div class="screen" id="s1">
+  <div class="quiz-wrap">
+    <div class="eyebrow">archetype quiz</div>
+    <div class="progress-dots">
+      <div class="dot active" id="d0"></div>
+      <div class="dot" id="d1"></div>
+      <div class="dot" id="d2"></div>
+      <div class="dot" id="d3"></div>
+      <div class="dot" id="d4"></div>
+      <div class="dot" id="d5"></div>
+      <div class="dot" id="d6"></div>
+    </div>
+    <div class="quiz-q" id="q-text"></div>
+    <div class="quiz-options" id="q-opts"></div>
+  </div>
+</div>
+
+<!-- SCREEN 2: ARCHETYPE RESULT -->
+<div class="screen" id="s2">
+  <div class="eyebrow">your archetype</div>
+  <div class="archetype-card">
+    <div class="ornament">✦</div>
+    <div class="archetype-name" id="a-name"></div>
+    <div class="rule"></div>
+    <div class="archetype-desc" id="a-desc"></div>
+  </div>
+  <button class="btn-primary" onclick="go(3)" style="margin-top:1.75rem;">Pull Your Card</button>
+</div>
+
+<!-- SCREEN 3: DAILY CARD PULL -->
+<div class="screen" id="s3">
+  <div class="eyebrow">your card for today</div>
+  <h2 style="margin-bottom:1.75rem; font-size:20px; opacity:0.6;">tap the card</h2>
+  <div class="card-scene" onclick="flipCard()">
+    <div class="card-inner" id="card-inner">
+      <div class="card-face card-back">
+        <div class="card-back-pattern">
+          <div class="card-back-sym">✦</div>
+          <div class="card-back-label">Tarocchi Talks</div>
+        </div>
+      </div>
+      <div class="card-face card-front">
+        <div class="card-title" id="card-title"></div>
+        <div class="card-message" id="card-msg"></div>
+        <div class="card-num" id="card-num"></div>
+      </div>
+    </div>
+  </div>
+  <div class="tap-hint" id="tap-hint">tap to reveal</div>
+  <button class="btn-primary" id="card-next-btn" style="display:none; margin-top:1.5rem;" onclick="go(4)">Continue</button>
+</div>
+
+<!-- SCREEN 4: FOLLOW -->
+<div class="screen" id="s4">
+  <div class="eyebrow">find us here</div>
+  <div class="ornament">✦</div>
+  <a href="https://www.instagram.com/tarocchitalks" target="_blank" style="text-decoration:none;">
+    <div class="handle">@tarocchitalks</div>
+  </a>
+  <div class="rule"></div>
+  <p>tarot · graphology · energy readings<br/>mumbai & beyond</p>
+  <div class="divider-ornament" style="margin:1.25rem 0;">· · ·</div>
+  <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:1.25rem;">
+    <p style="font-size:12px; color:var(--muted); letter-spacing:0.1em;">rapid fire &nbsp;·&nbsp; ₹666</p>
+    <p style="font-size:12px; color:var(--muted); letter-spacing:0.1em;">clarity drop &nbsp;·&nbsp; ₹777</p>
+    <p style="font-size:12px; color:var(--muted); letter-spacing:0.1em;">deep dive &nbsp;·&nbsp; ₹999</p>
+    <p style="font-size:12px; color:var(--muted); letter-spacing:0.1em;">graphology reading &nbsp;·&nbsp; ₹999</p>
+    <p style="font-size:12px; color:var(--muted); letter-spacing:0.1em;">soul script ritual &nbsp;·&nbsp; ₹1,555</p>
+  </div>
+  <p style="font-size:12px; color: var(--muted); letter-spacing:0.06em;">your name will be called<br/>when your reading is ready</p>
+  <button class="btn-primary" onclick="restart()" style="margin-top:1.75rem; border-color: var(--muted); color: var(--muted);">Start Over</button>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Right now, you are...",
+    opts: [
+      { text: "Feeling everything deeply and barely containing it", scores: { A:3, H:1 } },
+      { text: "Planning your next move in silence", scores: { B:3, F:1 } },
+      { text: "Ready to take up more space than before", scores: { C:3, G:1 } },
+      { text: "Chasing an idea you can't fully explain yet", scores: { D:3, G:2 } }
+    ]
+  },
+  {
+    q: "People are drawn to you because...",
+    opts: [
+      { text: "You make them feel truly seen", scores: { A:2, H:3 } },
+      { text: "You always seem to know what to do", scores: { B:2, E:3 } },
+      { text: "Your energy is impossible to ignore", scores: { C:3, F:1 } },
+      { text: "You think differently than everyone else", scores: { D:2, G:3 } }
+    ]
+  },
+  {
+    q: "You are most drained by...",
+    opts: [
+      { text: "People who can't match your emotional depth", scores: { A:3, F:2 } },
+      { text: "Noise, chaos, and shallow conversation", scores: { B:3, E:1 } },
+      { text: "Being told to make yourself smaller", scores: { C:3, D:1 } },
+      { text: "Carrying everyone else's weight alone", scores: { H:3, A:1 } }
+    ]
+  },
+  {
+    q: "What you want most right now is...",
+    opts: [
+      { text: "To be truly understood by someone", scores: { A:2, F:3 } },
+      { text: "Clarity, direction, a clear next step", scores: { B:2, E:3 } },
+      { text: "To be seen, recognised, acknowledged", scores: { C:3, G:1 } },
+      { text: "Rest — the kind that actually heals", scores: { H:3, A:1 } }
+    ]
+  },
+  {
+    q: "In a group, you naturally...",
+    opts: [
+      { text: "Observe first, speak only when you have something real to say", scores: { B:2, F:3 } },
+      { text: "Become the one who holds everyone together", scores: { H:3, E:2 } },
+      { text: "Become the energy the whole room feeds off", scores: { C:3, D:1 } },
+      { text: "Drift between present and somewhere entirely your own", scores: { G:3, D:2 } }
+    ]
+  },
+  {
+    q: "Your relationship with vulnerability is...",
+    opts: [
+      { text: "You feel everything but share selectively — trust is earned", scores: { F:3, B:1 } },
+      { text: "You wear your heart and you're not apologising for it", scores: { A:3, H:1 } },
+      { text: "You're drawn to it in others but wrestle with it yourself", scores: { G:2, D:2 } },
+      { text: "You're working on it — opening up doesn't come easily yet", scores: { E:2, B:2 } }
+    ]
+  },
+  {
+    q: "The version of yourself you're working toward is...",
+    opts: [
+      { text: "Someone who takes up space without guilt", scores: { C:3, F:1 } },
+      { text: "Someone who feels deeply without being consumed by it", scores: { A:3, H:1 } },
+      { text: "Someone who creates freely without waiting for permission", scores: { D:3, G:1 } },
+      { text: "Someone still and certain even in the middle of chaos", scores: { E:3, B:2 } }
+    ]
+  }
+];
+
+const archetypes = {
+  A: {
+    name: "The Deep Feeler",
+    desc: "You experience the world at a frequency most people can't access. Your depth is your gift — and your greatest challenge is learning it doesn't make you too much. It makes you rare."
+  },
+  B: {
+    name: "The Quiet Strategist",
+    desc: "You see the entire board before you make a move. You process in private and act with precision. People mistake your silence for passivity — it is anything but."
+  },
+  C: {
+    name: "The Magnetic Force",
+    desc: "Rooms shift when you walk in. You carry an energy that people feel before you've said a word. Your work now is learning to direct that power — not just hold it."
+  },
+  D: {
+    name: "The Restless Creator",
+    desc: "You live in the space between ideas and execution, and it is both your heaven and your tension. The world needs what you make — even the unfinished things."
+  },
+  E: {
+    name: "The Composed Authority",
+    desc: "You are the person others call when it falls apart. You hold things steady without being asked. The question now is — who holds you?"
+  },
+  F: {
+    name: "The Guarded Visionary",
+    desc: "You see further than most, but you protect that vision carefully. Not everyone has earned access to your inner world — and you know it. That discernment is a form of wisdom."
+  },
+  G: {
+    name: "The Eternal Seeker",
+    desc: "You are always mid-question. Always one layer deeper. Life is not a destination for you — it's an ongoing inquiry. The answers are less important than the quality of the asking."
+  },
+  H: {
+    name: "The Soft Powerhouse",
+    desc: "Your gentleness is not a limitation — it is your method. You move things without force. You heal rooms without announcing it. That is a rare and serious kind of strength."
+  }
+};
+
+const cards = [
+  { title: "The Mirror", msg: "what you resist in others lives somewhere in you too. look closer." },
+  { title: "The Threshold", msg: "you are standing at a door you have been afraid to open. it is unlocked." },
+  { title: "The Root", msg: "your foundation is stronger than you have been giving it credit for." },
+  { title: "The Veil", msg: "not everything is meant to be known yet. trust the not-knowing." },
+  { title: "The Thread", msg: "follow what feels like a whisper, not a shout. the quiet pull is the real one." },
+  { title: "The Flame", msg: "what excites you is a message, not a distraction. pay attention." },
+  { title: "The Weight", msg: "some things you are carrying are ready to be put down. you have permission." },
+  { title: "The Signal", msg: "your body knew before your mind did. it still does. listen." },
+  { title: "The Return", msg: "what keeps coming back was always meant to be yours." },
+  { title: "The Break", msg: "rest is not the opposite of growth. sometimes it is the whole point." },
+  { title: "The Eye", msg: "someone is paying closer attention to you than you realise. let them." },
+  { title: "The Knot", msg: "the thing you keep circling is the thing that most needs your attention." },
+  { title: "The Current", msg: "you are not lost. you are moving. there is a difference." },
+  { title: "The Hollow", msg: "emptiness is not absence. it is space being made for something new." },
+  { title: "The Crown", msg: "you have already earned what you keep asking permission for." },
+  { title: "The Shore", msg: "what you have been waiting for is already on its way to you." },
+  { title: "The Wound", msg: "what hurt you also made you precise. both things can be true." },
+  { title: "The Tide", msg: "your emotions are information, not inconvenience. feel them fully." },
+  { title: "The Key", msg: "the answer is not new. you just haven't trusted it yet." },
+  { title: "The Star", msg: "visibility is not vanity. you are allowed to be seen." },
+  { title: "The Ground", msg: "come back to your body. it has been waiting patiently for you." }
+];
+
+let scores = { A:0, B:0, C:0, D:0, E:0, F:0, G:0, H:0 };
+let currentQ = 0;
+let cardFlipped = false;
+
+function go(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s' + n).classList.add('active');
+  if (n === 1) loadQuestion();
+  if (n === 2) showResult();
+  if (n === 3) loadCard();
+}
+
+function loadQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('q-text').textContent = q.q;
+  const container = document.getElementById('q-opts');
+  container.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = opt.text;
+    btn.onclick = () => selectOpt(i, opt.scores);
+    container.appendChild(btn);
+  });
+  for (let i = 0; i < 7; i++) {
+    const d = document.getElementById('d' + i);
+    d.className = 'dot' + (i < currentQ ? ' done' : i === currentQ ? ' active' : '');
+  }
+}
+
+function selectOpt(i, sc) {
+  document.querySelectorAll('.quiz-opt').forEach((b, j) => {
+    b.className = 'quiz-opt' + (j === i ? ' selected' : '');
+  });
+  setTimeout(() => {
+    Object.keys(sc).forEach(k => scores[k] = (scores[k] || 0) + sc[k]);
+    currentQ++;
+    if (currentQ < questions.length) {
+      loadQuestion();
+    } else {
+      go(2);
+    }
+  }, 320);
+}
+
+function showResult() {
+  const top = Object.keys(scores).reduce((a, b) => scores[a] >= scores[b] ? a : b);
+  const arch = archetypes[top];
+  document.getElementById('a-name').textContent = arch.name;
+  document.getElementById('a-desc').textContent = arch.desc;
+}
+
+function loadCard() {
+  const today = new Date();
+  const seed = today.getDate() + today.getMonth() * 31;
+  const idx = seed % cards.length;
+  const card = cards[idx];
+  document.getElementById('card-title').textContent = card.title;
+  document.getElementById('card-msg').textContent = card.msg;
+  document.getElementById('card-num').textContent = String(idx + 1).padStart(2, '0') + ' / ' + cards.length;
+  cardFlipped = false;
+  document.getElementById('card-inner').classList.remove('flipped');
+  document.getElementById('card-next-btn').style.display = 'none';
+  document.getElementById('tap-hint').style.display = 'block';
+}
+
+function flipCard() {
+  if (cardFlipped) return;
+  cardFlipped = true;
+  document.getElementById('card-inner').classList.add('flipped');
+  document.getElementById('tap-hint').style.display = 'none';
+  setTimeout(() => {
+    document.getElementById('card-next-btn').style.display = 'block';
+  }, 800);
+}
+
+function restart() {
+  scores = { A:0, B:0, C:0, D:0, E:0, F:0, G:0, H:0 };
+  currentQ = 0;
+  go(0);
+}
+
+loadCard();
+</script>
+</body>
+</html>
